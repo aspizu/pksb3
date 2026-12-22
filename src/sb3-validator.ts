@@ -8,9 +8,7 @@ export class SB3Validator {
     }
 
     validate(project: unknown, json: string): string | null {
-        if (this._validate(project)) {
-            return null
-        }
+        if (this._validate(project)) return null
         return betterAjvErrors(schema, project, this._validate.errors ?? [], {json})
     }
 }

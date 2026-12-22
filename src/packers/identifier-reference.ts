@@ -35,37 +35,46 @@ export interface JsonArrayReference {
 export function renameReference(reference: Reference, value: string): void {
     switch (reference.key) {
         case "parent":
-        case "next":
+        case "next": {
             reference.target[reference.key] = value
             break
-        case "proccode":
+        }
+        case "proccode": {
             reference.target.proccode = value
             break
-        case "id":
+        }
+        case "id": {
             reference.target.id = value
             break
+        }
         case "VARIABLE":
-        case "LIST":
+        case "LIST": {
             reference.target[reference.key] = value
             break
-        default:
+        }
+        default: {
             reference.target[reference.key] = value
+        }
     }
 }
 
 export function rebuildDictionary(reference: DictionaryReference): void {
     switch (reference.key) {
-        case "variables":
+        case "variables": {
             reference.target.variables = Object.fromEntries(reference.entries)
             break
-        case "lists":
+        }
+        case "lists": {
             reference.target.lists = Object.fromEntries(reference.entries)
             break
-        case "blocks":
+        }
+        case "blocks": {
             reference.target.blocks = Object.fromEntries(reference.entries)
             break
-        case "inputs":
+        }
+        case "inputs": {
             reference.target.inputs = Object.fromEntries(reference.entries)
+        }
     }
 }
 

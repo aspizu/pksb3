@@ -34,9 +34,7 @@ export class VariablesPacker extends Packer {
     }
 
     private _hasDefaultValue(definition: Sb3Variable | Sb3List): boolean {
-        if (definition[2] === true) {
-            return false
-        }
+        if (definition[2] === true) return false
         let value = definition[1]
         return value === 0 || (Array.isArray(value) && value.length === 0)
     }

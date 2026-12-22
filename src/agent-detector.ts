@@ -130,15 +130,11 @@ export class AgentDetector {
 
     private async _hasAiInstructions(): Promise<boolean> {
         for (let name of INSTRUCTION_FILES) {
-            if (await this._isFile(name)) {
-                return true
-            }
+            if (await this._isFile(name)) return true
         }
         for (let pattern of INSTRUCTION_GLOBS) {
             for (let path of await glob(pattern)) {
-                if (await this._isFile(path)) {
-                    return true
-                }
+                if (await this._isFile(path)) return true
             }
         }
         return false

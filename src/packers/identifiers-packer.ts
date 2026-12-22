@@ -211,17 +211,20 @@ export class IdentifiersPacker extends Packer {
             let type: IdentifierType
             let key: "VARIABLE" | "LIST"
             switch (monitor.opcode) {
-                case "data_variable":
+                case "data_variable": {
                     type = IdentifierType.Variable
                     key = "VARIABLE"
                     break
-                case "data_listcontents":
+                }
+                case "data_listcontents": {
                     type = IdentifierType.List
                     key = "LIST"
                     break
-                default:
+                }
+                default: {
                     this._skippedIds.add(monitor.id)
                     continue
+                }
             }
             this._addReference(type, {target: monitor, key: "id"}, monitor.id)
             this._addNameReference(type, {target: monitor.params, key}, monitor.id)
