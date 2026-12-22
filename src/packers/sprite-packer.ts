@@ -1,7 +1,4 @@
-import type {Sb3Costume, Sb3Target} from "../sb3.ts"
-import {Packer} from "./packer.ts"
-
-const TARGET_DEFAULTS = {
+let TARGET_DEFAULTS = {
     volume: 100,
     currentCostume: 0,
     textToSpeechLanguage: null,
@@ -20,9 +17,9 @@ const TARGET_DEFAULTS = {
 export class SpritePacker extends Packer {
     override pack(): void {
         this._removeUnusedLayerOrder()
-        for (const target of this._project.targets) {
+        for (let target of this._project.targets) {
             this._removeUnusedFromTarget(target)
-            for (const costume of target.costumes) {
+            for (let costume of target.costumes) {
                 this._removeUnusedFromCostume(costume)
             }
         }
@@ -32,26 +29,26 @@ export class SpritePacker extends Packer {
         this._project.targets.sort(
             (a, b) => Number(a.layerOrder) - Number(b.layerOrder),
         )
-        for (const target of this._project.targets) {
+        for (let target of this._project.targets) {
             delete target.layerOrder
         }
     }
 
     private _removeUnusedFromTarget(target: Sb3Target): void {
-        const record = target as unknown as Record<string, unknown>
-        for (const [key, value] of Object.entries(TARGET_DEFAULTS)) {
+        let record = target as unknown as Record<string, unknown>
+        for (let [key, value] of Object.entries(TARGET_DEFAULTS)) {
             if (record[key] === value) {
                 delete record[key]
             }
         }
-        for (const key of ["lists", "broadcasts"] as const) {
-            const value = target[key]
+        for (let key of ["lists", "broadcasts"] as const) {
+            let value = target[key]
             if (value !== undefined && Object.keys(value).length === 0) {
                 delete target[key]
             }
         }
         delete target.comments
-        for (const sound of target.sounds) {
+        for (let sound of target.sounds) {
             delete sound.rate
             delete sound.sampleCount
         }
@@ -69,3 +66,6 @@ export class SpritePacker extends Packer {
         }
     }
 }
+
+import type {Sb3Costume, Sb3Target} from "../sb3.ts"
+import {Packer} from "./packer.ts"

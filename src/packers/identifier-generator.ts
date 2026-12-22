@@ -1,4 +1,4 @@
-const SOUP =
+let SOUP =
     "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!#%()*+,-./:;=?@[]^_`{|}~"
 
 export class IdentifierGenerator {

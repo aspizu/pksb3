@@ -1,9 +1,4 @@
-import {stat, writeFile} from "node:fs/promises"
-import {join} from "node:path"
-
-import {glob} from "glob"
-
-const NONEMPTY_ENV_VARS = [
+let NONEMPTY_ENV_VARS = [
     "AMP_CURRENT_THREAD_ID",
     "ANTIGRAVITY_AGENT",
     "ANTIGRAVITY_PROJECT_ID",
@@ -53,7 +48,7 @@ const NONEMPTY_ENV_VARS = [
     "VECLI_SANDBOX",
 ]
 
-const NONBLANK_ENV_VARS = [
+let NONBLANK_ENV_VARS = [
     "CODEX_SESSION_ID",
     "GROK_SESSION_ID",
     "HERMES_SESSION_ID",
@@ -61,7 +56,7 @@ const NONBLANK_ENV_VARS = [
     "PI_SESSION_ID",
 ]
 
-const EXACT_ENV_VALUES = [
+let EXACT_ENV_VALUES = [
     ["CLAUDE_CODE_CHILD_SESSION", "1"],
     ["DSH_SHELL", "1"],
     ["HERMES_AGENT", "true"],
@@ -70,7 +65,7 @@ const EXACT_ENV_VALUES = [
     ["VTCODE", "1"],
 ] as const
 
-const INSTRUCTION_FILES = [
+let INSTRUCTION_FILES = [
     "AGENTS.md",
     "AGENTS.override.md",
     "CLAUDE.md",
@@ -87,7 +82,7 @@ const INSTRUCTION_FILES = [
     ".junie/guidelines.md",
 ]
 
-const INSTRUCTION_GLOBS = [
+let INSTRUCTION_GLOBS = [
     ".github/instructions/**/*.instructions.md",
     ".cursor/rules/**/*.mdc",
     ".devin/rules/**/*.md",
@@ -107,8 +102,8 @@ export class AgentDetector {
     private _isDetected = false
 
     async detect(): Promise<void> {
-        const isAiEnv = this._isAiEnv()
-        const hasAiInstructions = await this._hasAiInstructions()
+        let isAiEnv = this._isAiEnv()
+        let hasAiInstructions = await this._hasAiInstructions()
         if (isAiEnv && !hasAiInstructions) {
             await this._createAgentsMd()
         }
@@ -134,13 +129,13 @@ export class AgentDetector {
     }
 
     private async _hasAiInstructions(): Promise<boolean> {
-        for (const name of INSTRUCTION_FILES) {
+        for (let name of INSTRUCTION_FILES) {
             if (await this._isFile(name)) {
                 return true
             }
         }
-        for (const pattern of INSTRUCTION_GLOBS) {
-            for (const path of await glob(pattern)) {
+        for (let pattern of INSTRUCTION_GLOBS) {
+            for (let path of await glob(pattern)) {
                 if (await this._isFile(path)) {
                     return true
                 }
@@ -181,7 +176,7 @@ export class AgentDetector {
 
     private _envIsEnabled(names: readonly string[]): boolean {
         return names.some((name) => {
-            const value = (process.env[name] ?? "").trim()
+            let value = (process.env[name] ?? "").trim()
             return (
                 value !== "" &&
                 !["0", "false", "no", "off"].includes(value.toLowerCase())
@@ -194,4 +189,9 @@ export class AgentDetector {
     }
 }
 
-export const agentDetector = new AgentDetector()
+export let agentDetector = new AgentDetector()
+
+import {stat, writeFile} from "node:fs/promises"
+import {join} from "node:path"
+
+import {glob} from "glob"

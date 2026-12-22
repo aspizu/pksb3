@@ -1,3 +1,18 @@
+interface Sb3TargetBase {
+    name: string
+    variables: Record<string, Sb3Variable>
+    lists: Record<string, Sb3List>
+    blocks: Record<string, Sb3Block | Sb3TopLevelPrimitive>
+    costumes: Sb3Costume[]
+    sounds: Sb3Sound[]
+    broadcasts?: Record<string, string>
+    comments?: Record<string, Sb3Comment>
+    currentCostume?: number
+    volume?: number
+    textToSpeechLanguage?: string | null
+    layerOrder?: number
+}
+
 export type ScalarValue = string | number | boolean
 
 export interface Sb3Meta {
@@ -78,21 +93,6 @@ export interface Sb3Block {
     y?: number
     comment?: string
     mutation?: Sb3Mutation
-}
-
-interface Sb3TargetBase {
-    name: string
-    variables: Record<string, Sb3Variable>
-    lists: Record<string, Sb3List>
-    blocks: Record<string, Sb3Block | Sb3TopLevelPrimitive>
-    costumes: Sb3Costume[]
-    sounds: Sb3Sound[]
-    broadcasts?: Record<string, string>
-    comments?: Record<string, Sb3Comment>
-    currentCostume?: number
-    volume?: number
-    textToSpeechLanguage?: string | null
-    layerOrder?: number
 }
 
 export interface Sb3Stage extends Sb3TargetBase {

@@ -1,15 +1,3 @@
-import type {
-    Sb3Block,
-    Sb3Field,
-    Sb3Input,
-    Sb3List,
-    Sb3Monitor,
-    Sb3Mutation,
-    Sb3Target,
-    Sb3TopLevelPrimitive,
-    Sb3Variable,
-} from "../sb3.ts"
-
 type DictionaryEntry = [
     string,
     Sb3Block | Sb3Input | Sb3List | Sb3TopLevelPrimitive | Sb3Variable,
@@ -80,3 +68,15 @@ export function rebuildDictionary(reference: DictionaryReference): void {
             reference.target.inputs = Object.fromEntries(reference.entries)
     }
 }
+
+import type {
+    Sb3Block,
+    Sb3Field,
+    Sb3Input,
+    Sb3List,
+    Sb3Monitor,
+    Sb3Mutation,
+    Sb3Target,
+    Sb3TopLevelPrimitive,
+    Sb3Variable,
+} from "../sb3.ts"

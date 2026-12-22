@@ -1,24 +1,11 @@
-import assert from "node:assert/strict"
-import {execFileSync} from "node:child_process"
-import {mkdtemp, readFile, rm} from "node:fs/promises"
-import {tmpdir} from "node:os"
-import {join} from "node:path"
-import {test} from "node:test"
+let fixtures = new URL("../fixtures/", import.meta.url)
 
-import {glob} from "glob"
-
-import {packers} from "../src/packers/index.ts"
-import {sb3Validator} from "../src/sb3-validator.ts"
-import type {Sb3Project} from "../src/sb3.ts"
-
-const fixtures = new URL("../fixtures/", import.meta.url)
-
-for (const input of await glob("**/input.json", {cwd: fixtures})) {
+for (let input of await glob("**/input.json", {cwd: fixtures})) {
     await test(input, async () => {
-        const fixture = new URL(input, fixtures)
-        const temporary = await mkdtemp(join(tmpdir(), "pksb3-fixture-"))
+        let fixture = new URL(input, fixtures)
+        let temporary = await mkdtemp(join(tmpdir(), "pksb3-fixture-"))
         try {
-            const output = join(temporary, "output.json")
+            let output = join(temporary, "output.json")
             execFileSync(
                 "patch",
                 [
@@ -31,9 +18,9 @@ for (const input of await glob("**/input.json", {cwd: fixtures})) {
                 ],
                 {cwd: new URL("./", fixture)},
             )
-            const project = JSON.parse(await readFile(fixture, "utf8")) as Sb3Project
-            const expected: unknown = JSON.parse(await readFile(output, "utf8"))
-            for (const Packer of packers) {
+            let project = JSON.parse(await readFile(fixture, "utf8")) as Sb3Project
+            let expected: unknown = JSON.parse(await readFile(output, "utf8"))
+            for (let Packer of packers) {
                 new Packer(project).pack()
             }
             assert.deepEqual(project, expected)
@@ -43,3 +30,16 @@ for (const input of await glob("**/input.json", {cwd: fixtures})) {
         }
     })
 }
+
+import assert from "node:assert/strict"
+import {execFileSync} from "node:child_process"
+import {mkdtemp, readFile, rm} from "node:fs/promises"
+import {tmpdir} from "node:os"
+import {join} from "node:path"
+import {test} from "node:test"
+
+import {glob} from "glob"
+
+import {packers} from "../src/packers/index.ts"
+import {sb3Validator} from "../src/sb3-validator.ts"
+import type {Sb3Project} from "../src/sb3.ts"

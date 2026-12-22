@@ -1,11 +1,3 @@
-import {BlocksPacker} from "./blocks-packer.ts"
-import {IdentifiersPacker} from "./identifiers-packer.ts"
-import {InputsPacker} from "./inputs-packer.ts"
-import {MetadataPacker} from "./metadata-packer.ts"
-import {ShadowsPacker} from "./shadows-packer.ts"
-import {SpritePacker} from "./sprite-packer.ts"
-import {VariablesPacker} from "./variables-packer.ts"
-
 export {Packer} from "./packer.ts"
 export {
     MetadataPacker,
@@ -17,7 +9,7 @@ export {
     IdentifiersPacker,
 }
 
-export const packers = [
+export let packers = [
     BlocksPacker,
     ShadowsPacker,
     InputsPacker,
@@ -26,3 +18,11 @@ export const packers = [
     SpritePacker,
     IdentifiersPacker,
 ]
+
+import {BlocksPacker} from "./blocks-packer.ts"
+import {IdentifiersPacker} from "./identifiers-packer.ts"
+import {InputsPacker} from "./inputs-packer.ts"
+import {MetadataPacker} from "./metadata-packer.ts"
+import {ShadowsPacker} from "./shadows-packer.ts"
+import {SpritePacker} from "./sprite-packer.ts"
+import {VariablesPacker} from "./variables-packer.ts"

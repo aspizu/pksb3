@@ -1,17 +1,18 @@
 glob_matcher: doublestar
+pre-commit:
+  parallel: true
+  jobs:
+    - name: oxfmt
+      glob: "**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,jsonc,json5,css,scss,less,html,vue,md,mdx,yaml,yml,toml,graphql,gql}"
+      run: pnpm run fmt:check --no-error-on-unmatched-pattern {staged_files}
+    - name: oxlint
+      glob: "**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"
+      run: pnpm run lint {staged_files}
+
 pre-push:
-    parallel: true
-    jobs:
-        - run: pnpm fmt:check
-          glob: "**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,jsonc,json5,css,scss,less,html,vue,md,mdx,yaml,yml,toml,graphql,gql}"
-        - run: pnpm typecheck
-          glob:
-              - "**/*.{ts,tsx,mts,cts}"
-              - "**/tsconfig*.json"
-              - "package.json"
-              - "pnpm-lock.yaml"
-        - run: pnpm lint
-          glob:
-              - "**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"
-              - "package.json"
-              - "pnpm-lock.yaml"
+  parallel: true
+  jobs:
+    - name: typecheck
+      run: pnpm run typecheck
+    - name: test
+      run: pnpm test

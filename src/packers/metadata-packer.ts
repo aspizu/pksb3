@@ -1,7 +1,4 @@
-import type {Sb3Field} from "../sb3.ts"
-import {Packer} from "./packer.ts"
-
-const MONITOR_DEFAULTS = {
+let MONITOR_DEFAULTS = {
     mode: "default",
     spriteName: null,
     sliderMin: 0,
@@ -24,7 +21,7 @@ export class MetadataPacker extends Packer {
 
     private _removeUnusedMonitors(): void {
         if (this._project.monitors === undefined) return
-        const shownIds = this._collectShownMonitorIds()
+        let shownIds = this._collectShownMonitorIds()
         this._project.monitors = this._project.monitors.filter(
             (monitor) => monitor.visible !== false || shownIds.has(monitor.id),
         )
@@ -32,9 +29,9 @@ export class MetadataPacker extends Packer {
             delete this._project.monitors
             return
         }
-        for (const monitor of this._project.monitors) {
-            const record = monitor as unknown as Record<string, unknown>
-            for (const [key, value] of Object.entries(MONITOR_DEFAULTS)) {
+        for (let monitor of this._project.monitors) {
+            let record = monitor as unknown as Record<string, unknown>
+            for (let [key, value] of Object.entries(MONITOR_DEFAULTS)) {
                 if (record[key] === value) {
                     delete record[key]
                 }
@@ -43,9 +40,9 @@ export class MetadataPacker extends Packer {
     }
 
     private _collectShownMonitorIds(): Set<string> {
-        const ids = new Set<string>()
-        for (const target of this._project.targets) {
-            for (const block of Object.values(target.blocks)) {
+        let ids = new Set<string>()
+        for (let target of this._project.targets) {
+            for (let block of Object.values(target.blocks)) {
                 if (Array.isArray(block)) continue
                 let field: Sb3Field | undefined
                 if (block.opcode === "data_showvariable") {
@@ -60,3 +57,6 @@ export class MetadataPacker extends Packer {
         return ids
     }
 }
+
+import type {Sb3Field} from "../sb3.ts"
+import {Packer} from "./packer.ts"

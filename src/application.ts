@@ -1,25 +1,14 @@
-import {readFile, writeFile} from "node:fs/promises"
-import {createRequire} from "node:module"
-import {parseArgs} from "node:util"
-
-import JSZip from "jszip"
-import pc from "picocolors"
-
-import {packers} from "./packers/index.ts"
-import {sb3Validator} from "./sb3-validator.ts"
-import type {Sb3Project} from "./sb3.ts"
-
-const {default: diffSequences} = createRequire(import.meta.url)(
+let {default: diffSequences} = createRequire(import.meta.url)(
     "@jest/diff-sequences",
 ) as typeof import("@jest/diff-sequences")
 
-const budgets = new Map<string, number>(
+let budgets = new Map<string, number>(
     [2, 4, 8, 16, 32, 64].map((size) => [`${size}kb`, size * 1024]),
 )
-const budgetOptions = [...budgets.keys()].join(", ")
-const byteFormatter = new Intl.NumberFormat("en-US")
+let budgetOptions = [...budgets.keys()].join(", ")
+let byteFormatter = new Intl.NumberFormat("en-US")
 
-const usage = `usage: pksb3 [--diff] [--compression-level 0-9] [--budget 4kb] path/to/input.sb3 [path/to/output.sb3]
+let usage = `usage: pksb3 [--diff] [--compression-level 0-9] [--budget 4kb] path/to/input.sb3 [path/to/output.sb3]
 
 output is optional, default to <input_file_name>.pk.sb3
 --diff prints the project.json diff
@@ -28,27 +17,27 @@ output is optional, default to <input_file_name>.pk.sb3
 
 export class Application {
     async run(): Promise<void> {
-        const {input, output, showDiff, compressionLevel, budget} = this._parseArgs()
-        const inputBuffer = await readFile(input)
-        const zip = await JSZip.loadAsync(inputBuffer)
-        const projectJson = zip.file("project.json")
+        let {input, output, showDiff, compressionLevel, budget} = this._parseArgs()
+        let inputBuffer = await readFile(input)
+        let zip = await JSZip.loadAsync(inputBuffer)
+        let projectJson = zip.file("project.json")
         if (projectJson === null) {
             console.error(`project.json not found in ${input}`)
             process.exit(1)
         }
-        const project = JSON.parse(await projectJson.async("string"))
+        let project = JSON.parse(await projectJson.async("string"))
         this._packProject(project, showDiff)
 
-        const json = JSON.stringify(project)
-        const errors = sb3Validator.validate(project, json)
+        let json = JSON.stringify(project)
+        let errors = sb3Validator.validate(project, json)
         if (errors !== null) {
             console.error(errors)
             process.exit(1)
         }
 
-        const out = new JSZip()
+        let out = new JSZip()
         out.file("project.json", json)
-        for (const [path, entry] of Object.entries(zip.files)) {
+        for (let [path, entry] of Object.entries(zip.files)) {
             if (entry.dir || path === "project.json") continue
             out.file(path, await entry.async("nodebuffer"))
         }
@@ -56,7 +45,7 @@ export class Application {
         if (compressionLevel === 0) {
             compression = "STORE"
         }
-        const outputBuffer = await out.generateAsync({
+        let outputBuffer = await out.generateAsync({
             type: "nodebuffer",
             compression,
             compressionOptions: {level: compressionLevel},
@@ -70,17 +59,17 @@ export class Application {
         outputBytes: number,
         budget: number | undefined,
     ): void {
-        const saved = ((inputBytes - outputBytes) / inputBytes) * 100
+        let saved = ((inputBytes - outputBytes) / inputBytes) * 100
         let savedColor = pc.green
         if (outputBytes > inputBytes) {
             savedColor = pc.red
         }
-        const input = byteFormatter.format(inputBytes)
-        const output = byteFormatter.format(outputBytes)
+        let input = byteFormatter.format(inputBytes)
+        let output = byteFormatter.format(outputBytes)
         console.log(`${input}B -> ${output}B (${savedColor(`${saved.toFixed(2)}%`)})`)
         if (budget === undefined) return
-        const label = `${budget / 1024}kB`
-        const remaining = budget - outputBytes
+        let label = `${budget / 1024}kB`
+        let remaining = budget - outputBytes
         if (remaining === 0) {
             console.log(pc.green(`=${label} Perfect!`))
         } else if (remaining > 0) {
@@ -97,7 +86,7 @@ export class Application {
         if (showDiff) {
             before = JSON.stringify(project, null, 2)
         }
-        for (const Packer of packers) {
+        for (let Packer of packers) {
             new Packer(project).pack()
         }
         if (showDiff) {
@@ -106,12 +95,12 @@ export class Application {
     }
 
     private _printDiff(before: string, after: string): void {
-        const oldLines = before.split("\n")
-        const newLines = after.split("\n")
-        const lineIds = new Map<string, number>()
-        const oldIds = oldLines.map(_getLineId)
-        const newIds = newLines.map(_getLineId)
-        const output: string[] = []
+        let oldLines = before.split("\n")
+        let newLines = after.split("\n")
+        let lineIds = new Map<string, number>()
+        let oldIds = oldLines.map(_getLineId)
+        let newIds = newLines.map(_getLineId)
+        let output: string[] = []
         let oldIndex = 0
         let newIndex = 0
         function _getLineId(line: string): number {
@@ -127,7 +116,7 @@ export class Application {
             prefix: string,
             color: (text: string) => string,
         ): void {
-            for (const line of lines) {
+            for (let line of lines) {
                 output.push(color(prefix + line + "\n"))
             }
         }
@@ -155,7 +144,7 @@ export class Application {
         compressionLevel: number
         budget: number | undefined
     } {
-        const {positionals, values} = parseArgs({
+        let {positionals, values} = parseArgs({
             args: process.argv.slice(2),
             allowPositionals: true,
             options: {
@@ -164,12 +153,12 @@ export class Application {
                 budget: {type: "string"},
             },
         })
-        const [input, output] = positionals
+        let [input, output] = positionals
         if (input === undefined || positionals.length > 2) {
             console.error(usage)
             process.exit(1)
         }
-        const compressionLevel = values["compression-level"] ?? "9"
+        let compressionLevel = values["compression-level"] ?? "9"
         if (!/^[0-9]$/.test(compressionLevel)) {
             console.error("--compression-level must be an integer from 0 to 9")
             process.exit(1)
@@ -192,4 +181,15 @@ export class Application {
     }
 }
 
-export const application = new Application()
+export let application = new Application()
+
+import {readFile, writeFile} from "node:fs/promises"
+import {createRequire} from "node:module"
+import {parseArgs} from "node:util"
+
+import JSZip from "jszip"
+import pc from "picocolors"
+
+import {packers} from "./packers/index.ts"
+import {sb3Validator} from "./sb3-validator.ts"
+import type {Sb3Project} from "./sb3.ts"

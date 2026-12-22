@@ -1,6 +1,3 @@
-import type {Sb3Block, Sb3List, Sb3Variable} from "../sb3.ts"
-import {Packer} from "./packer.ts"
-
 export class VariablesPacker extends Packer {
     override pack(): void {
         this._removeUnusedDefinitions()
@@ -8,11 +5,11 @@ export class VariablesPacker extends Packer {
     }
 
     private _removeUnusedDefinitions(): void {
-        const used = this._collectUsedIds()
-        for (const target of this._project.targets) {
-            for (const key of ["variables", "lists"] as const) {
-                const definitions = target[key] ?? {}
-                for (const id of Object.keys(definitions)) {
+        let used = this._collectUsedIds()
+        for (let target of this._project.targets) {
+            for (let key of ["variables", "lists"] as const) {
+                let definitions = target[key] ?? {}
+                for (let id of Object.keys(definitions)) {
                     if (!used.has(id)) {
                         delete definitions[id]
                     }
@@ -22,12 +19,12 @@ export class VariablesPacker extends Packer {
     }
 
     private _removeDefaultDefinitions(): void {
-        const monitored = this._collectMonitoredIds()
-        for (const target of this._project.targets) {
+        let monitored = this._collectMonitoredIds()
+        for (let target of this._project.targets) {
             if (target.isStage) continue
-            for (const key of ["variables", "lists"] as const) {
-                const definitions = target[key] ?? {}
-                for (const [id, definition] of Object.entries(definitions)) {
+            for (let key of ["variables", "lists"] as const) {
+                let definitions = target[key] ?? {}
+                for (let [id, definition] of Object.entries(definitions)) {
                     if (!monitored.has(id) && this._hasDefaultValue(definition)) {
                         delete definitions[id]
                     }
@@ -40,14 +37,14 @@ export class VariablesPacker extends Packer {
         if (definition[2] === true) {
             return false
         }
-        const value = definition[1]
+        let value = definition[1]
         return value === 0 || (Array.isArray(value) && value.length === 0)
     }
 
     private _collectUsedIds(): Set<string> {
-        const ids = this._collectMonitoredIds()
-        for (const target of this._project.targets) {
-            for (const block of Object.values(target.blocks)) {
+        let ids = this._collectMonitoredIds()
+        for (let target of this._project.targets) {
+            for (let block of Object.values(target.blocks)) {
                 if (Array.isArray(block)) {
                     ids.add(block[2])
                     continue
@@ -59,8 +56,8 @@ export class VariablesPacker extends Packer {
     }
 
     private _collectMonitoredIds(): Set<string> {
-        const ids = new Set<string>()
-        for (const monitor of this._project.monitors ?? []) {
+        let ids = new Set<string>()
+        for (let monitor of this._project.monitors ?? []) {
             if (
                 monitor.opcode === "data_variable" ||
                 monitor.opcode === "data_listcontents"
@@ -72,8 +69,8 @@ export class VariablesPacker extends Packer {
     }
 
     private _collectBlockReferences(block: Sb3Block, ids: Set<string>): void {
-        for (const name of ["VARIABLE", "LIST"]) {
-            const id = block.fields?.[name]?.[1]
+        for (let name of ["VARIABLE", "LIST"]) {
+            let id = block.fields?.[name]?.[1]
             if (id === undefined) continue
             ids.add(id)
         }
@@ -81,8 +78,8 @@ export class VariablesPacker extends Packer {
     }
 
     private _collectInputReferences(block: Sb3Block, ids: Set<string>): void {
-        for (const input of Object.values(block.inputs ?? {})) {
-            for (const value of input) {
+        for (let input of Object.values(block.inputs ?? {})) {
+            for (let value of input) {
                 if (Array.isArray(value) && (value[0] === 12 || value[0] === 13)) {
                     ids.add(value[2])
                 }
@@ -90,3 +87,6 @@ export class VariablesPacker extends Packer {
         }
     }
 }
+
+import type {Sb3Block, Sb3List, Sb3Variable} from "../sb3.ts"
+import {Packer} from "./packer.ts"

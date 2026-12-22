@@ -1,23 +1,4 @@
-import {$enum} from "../enum.ts"
-import type {
-    Sb3Block,
-    Sb3Input,
-    Sb3Mutation,
-    Sb3Target,
-    Sb3TopLevelPrimitive,
-} from "../sb3.ts"
-import {IdentifierGenerator} from "./identifier-generator.ts"
-import {
-    type DataDictionaryReference,
-    type DictionaryReference,
-    type JsonArrayReference,
-    type Reference,
-    rebuildDictionary,
-    renameReference,
-} from "./identifier-reference.ts"
-import {Packer} from "./packer.ts"
-
-const IdentifierType = $enum("Block", "Variable", "List", "Argument", "Procedure")
+let IdentifierType = $enum("Block", "Variable", "List", "Argument", "Procedure")
 type IdentifierType = $enum<typeof IdentifierType>
 
 interface Identifier {
@@ -26,7 +7,7 @@ interface Identifier {
     references: Reference[]
 }
 
-const FIELD_TYPES = [
+let FIELD_TYPES = [
     ["VARIABLE", IdentifierType.Variable],
     ["LIST", IdentifierType.List],
 ] as const
@@ -50,27 +31,27 @@ export class IdentifiersPacker extends Packer {
         this._cloudVariables.clear()
         this._skippedIds = new Set(["of"])
         this._collectPreservedIdentifiers()
-        for (const target of this._project.targets) {
+        for (let target of this._project.targets) {
             this._collectTargetIdentifiers(target)
         }
         this._collectMonitorIdentifiers()
     }
 
     private _collectPreservedIdentifiers(): void {
-        for (const target of this._project.targets) {
-            for (const [id, variable] of Object.entries(target.variables ?? {})) {
+        for (let target of this._project.targets) {
+            for (let [id, variable] of Object.entries(target.variables ?? {})) {
                 if (variable[2] === true) {
                     this._cloudVariables.add(id)
                 }
             }
-            for (const id of Object.keys(target.broadcasts ?? {})) {
+            for (let id of Object.keys(target.broadcasts ?? {})) {
                 this._skippedIds.add(id)
             }
         }
     }
 
     private _collectTargetIdentifiers(target: Sb3Target): void {
-        const argumentIds = this._collectArgumentIds(target.blocks)
+        let argumentIds = this._collectArgumentIds(target.blocks)
         if (target.variables !== undefined) {
             this._collectDataIdentifiers(IdentifierType.Variable, {
                 target,
@@ -85,9 +66,9 @@ export class IdentifiersPacker extends Packer {
                 entries: Object.entries(target.lists),
             })
         }
-        const entries = Object.entries(target.blocks)
+        let entries = Object.entries(target.blocks)
         this._dictionaries.push({target, key: "blocks", entries})
-        for (const entry of entries) {
+        for (let entry of entries) {
             this._addReference(IdentifierType.Block, {target: entry, key: 0}, entry[0])
             this._collectBlockIdentifiers(entry[1], argumentIds)
         }
@@ -98,23 +79,23 @@ export class IdentifiersPacker extends Packer {
         reference: DataDictionaryReference,
     ): void {
         this._dictionaries.push(reference)
-        for (const entry of reference.entries) {
-            const [id, value] = entry
+        for (let entry of reference.entries) {
+            let [id, value] = entry
             this._addReference(type, {target: entry, key: 0}, id)
             this._addNameReference(type, {target: value, key: 0}, id)
         }
     }
 
     private _collectArgumentIds(blocks: Sb3Target["blocks"]): Map<string, string> {
-        const argumentIds = new Map<string, string>()
-        for (const block of Object.values(blocks)) {
+        let argumentIds = new Map<string, string>()
+        for (let block of Object.values(blocks)) {
             if (Array.isArray(block) || block.opcode !== "procedures_prototype")
                 continue
-            const mutation = block.mutation
+            let mutation = block.mutation
             if (!mutation?.argumentids || !mutation.argumentnames) continue
-            const ids = JSON.parse(mutation.argumentids) as string[]
-            const names = JSON.parse(mutation.argumentnames) as string[]
-            for (const [index, name] of names.entries()) {
+            let ids = JSON.parse(mutation.argumentids) as string[]
+            let names = JSON.parse(mutation.argumentnames) as string[]
+            for (let [index, name] of names.entries()) {
                 argumentIds.set(name, ids[index] ?? name)
             }
         }
@@ -129,19 +110,19 @@ export class IdentifiersPacker extends Packer {
             this._collectPrimitiveIdentifiers(block)
             return
         }
-        for (const key of ["parent", "next"] as const) {
-            const id = block[key]
+        for (let key of ["parent", "next"] as const) {
+            let id = block[key]
             if (typeof id === "string") {
                 this._addReference(IdentifierType.Block, {target: block, key}, id)
             }
         }
-        for (const [key, type] of FIELD_TYPES) {
-            const field = block.fields?.[key]
+        for (let [key, type] of FIELD_TYPES) {
+            let field = block.fields?.[key]
             if (field?.[1] === undefined) continue
             this._addReference(type, {target: field, key: 1}, field[1])
             this._addNameReference(type, {target: field, key: 0}, field[1])
         }
-        for (const input of Object.values(block.inputs ?? {})) {
+        for (let input of Object.values(block.inputs ?? {})) {
             this._collectInputIdentifiers(input)
         }
         this._collectProcedureIdentifiers(block, argumentIds)
@@ -157,7 +138,7 @@ export class IdentifiersPacker extends Packer {
     }
 
     private _collectInputIdentifiers(input: Sb3Input): void {
-        for (const [index, value] of input.entries()) {
+        for (let [index, value] of input.entries()) {
             if (typeof value === "string") {
                 this._addReference(
                     IdentifierType.Block,
@@ -175,14 +156,14 @@ export class IdentifiersPacker extends Packer {
         argumentIds: Map<string, string>,
     ): void {
         if (block.opcode.startsWith("argument_reporter_")) {
-            const field = block.fields?.["VALUE"]
+            let field = block.fields?.["VALUE"]
             if (field !== undefined) {
-                const id = argumentIds.get(field[0]) ?? field[0]
+                let id = argumentIds.get(field[0]) ?? field[0]
                 this._addReference(IdentifierType.Argument, {target: field, key: 0}, id)
             }
             return
         }
-        const mutation = block.mutation
+        let mutation = block.mutation
         if (mutation?.proccode === undefined) return
         this._addReference(
             IdentifierType.Procedure,
@@ -191,9 +172,9 @@ export class IdentifiersPacker extends Packer {
         )
         this._collectArgumentIdentifiers(mutation, argumentIds)
         if (block.inputs === undefined) return
-        const entries = Object.entries(block.inputs)
+        let entries = Object.entries(block.inputs)
         this._dictionaries.push({target: block, key: "inputs", entries})
-        for (const entry of entries) {
+        for (let entry of entries) {
             this._addReference(
                 IdentifierType.Argument,
                 {target: entry, key: 0},
@@ -206,12 +187,12 @@ export class IdentifiersPacker extends Packer {
         mutation: Sb3Mutation,
         argumentIds: Map<string, string>,
     ): void {
-        for (const key of ["argumentids", "argumentnames"] as const) {
-            const value = mutation[key]
+        for (let key of ["argumentids", "argumentnames"] as const) {
+            let value = mutation[key]
             if (value === undefined) continue
-            const values = JSON.parse(value) as string[]
+            let values = JSON.parse(value) as string[]
             this._jsonArrays.push({target: mutation, key, values})
-            for (const [index, name] of values.entries()) {
+            for (let [index, name] of values.entries()) {
                 let id = name
                 if (key === "argumentnames") {
                     id = argumentIds.get(name) ?? name
@@ -226,7 +207,7 @@ export class IdentifiersPacker extends Packer {
     }
 
     private _collectMonitorIdentifiers(): void {
-        for (const monitor of this._project.monitors ?? []) {
+        for (let monitor of this._project.monitors ?? []) {
             let type: IdentifierType
             let key: "VARIABLE" | "LIST"
             switch (monitor.opcode) {
@@ -257,7 +238,7 @@ export class IdentifiersPacker extends Packer {
         reference: Reference,
         id: string,
     ): void {
-        const mapKey = `${type}:${id}`
+        let mapKey = `${type}:${id}`
         let identifier = this._identifiers.get(mapKey)
         if (identifier === undefined) {
             identifier = {type, value: id, references: []}
@@ -267,31 +248,31 @@ export class IdentifiersPacker extends Packer {
     }
 
     private _renameIdentifiers(): void {
-        const frequencies: Identifier[][] = []
-        for (const identifier of this._identifiers.values()) {
-            const count = identifier.references.length
-            const bucket = frequencies[count] ?? []
+        let frequencies: Identifier[][] = []
+        for (let identifier of this._identifiers.values()) {
+            let count = identifier.references.length
+            let bucket = frequencies[count] ?? []
             bucket.push(identifier)
             frequencies[count] = bucket
         }
-        const generator = new IdentifierGenerator()
-        const procedureGenerator = new IdentifierGenerator()
+        let generator = new IdentifierGenerator()
+        let procedureGenerator = new IdentifierGenerator()
         for (let count = frequencies.length - 1; count >= 0; count--) {
-            for (const identifier of frequencies[count] ?? []) {
-                const value = this._generateIdentifier(
+            for (let identifier of frequencies[count] ?? []) {
+                let value = this._generateIdentifier(
                     identifier,
                     generator,
                     procedureGenerator,
                 )
-                for (const reference of identifier.references) {
+                for (let reference of identifier.references) {
                     renameReference(reference, value)
                 }
             }
         }
-        for (const reference of this._dictionaries) {
+        for (let reference of this._dictionaries) {
             rebuildDictionary(reference)
         }
-        for (const reference of this._jsonArrays) {
+        for (let reference of this._jsonArrays) {
             reference.target[reference.key] = JSON.stringify(reference.values)
         }
     }
@@ -315,3 +296,22 @@ export class IdentifiersPacker extends Packer {
         return id
     }
 }
+
+import {$enum} from "../enum.ts"
+import type {
+    Sb3Block,
+    Sb3Input,
+    Sb3Mutation,
+    Sb3Target,
+    Sb3TopLevelPrimitive,
+} from "../sb3.ts"
+import {IdentifierGenerator} from "./identifier-generator.ts"
+import {
+    type DataDictionaryReference,
+    type DictionaryReference,
+    type JsonArrayReference,
+    type Reference,
+    rebuildDictionary,
+    renameReference,
+} from "./identifier-reference.ts"
+import {Packer} from "./packer.ts"
