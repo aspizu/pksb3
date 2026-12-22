@@ -1,22 +1,22 @@
 export {Packer} from "./packer.ts"
 export {
-    MetadataPacker,
-    SpritePacker,
-    BlocksPacker,
-    ShadowsPacker,
-    InputsPacker,
-    VariablesPacker,
-    IdentifiersPacker,
+  MetadataPacker,
+  SpritePacker,
+  BlocksPacker,
+  ShadowsPacker,
+  InputsPacker,
+  VariablesPacker,
+  IdentifiersPacker,
 }
 
 export let packers = [
-    BlocksPacker,
-    ShadowsPacker,
-    InputsPacker,
-    MetadataPacker,
-    VariablesPacker,
-    SpritePacker,
-    IdentifiersPacker,
+  BlocksPacker,
+  ShadowsPacker,
+  InputsPacker,
+  MetadataPacker,
+  VariablesPacker,
+  SpritePacker,
+  IdentifiersPacker,
 ]
 
 import {BlocksPacker} from "./blocks-packer.ts"

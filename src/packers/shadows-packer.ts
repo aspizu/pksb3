@@ -1,28 +1,27 @@
 export class ShadowsPacker extends Packer {
-    override pack(): void {
-        for (let target of this._project.targets) {
-            for (let block of Object.values(target.blocks)) {
-                if (Array.isArray(block)) continue
-                this._packBlock(block, target.blocks)
-            }
-        }
+  override pack(): void {
+    for (let target of this._project.targets) {
+      for (let block of this._blocks(target)) {
+        this._packBlock(block, target.blocks)
+      }
     }
+  }
 
-    private _packBlock(block: Sb3Block, blocks: Sb3Target["blocks"]): void {
-        for (let input of Object.values(block.inputs ?? {})) {
-            this._removeShadow(input, blocks)
-        }
+  private _packBlock(block: Sb3Block, blocks: Sb3Target["blocks"]): void {
+    for (let input of Object.values(block.inputs ?? {})) {
+      this._removeShadow(input, blocks)
     }
+  }
 
-    private _removeShadow(input: Sb3Input, blocks: Sb3Target["blocks"]): void {
-        if (input[0] !== 3) return
-        let shadow = input[2]
-        if (typeof shadow === "string") {
-            delete blocks[shadow]
-        }
-        input[0] = 2
-        input.length = 2
+  private _removeShadow(input: Sb3Input, blocks: Sb3Target["blocks"]): void {
+    if (input[0] !== 3) return
+    let shadow = input[2]
+    if (typeof shadow === "string") {
+      delete blocks[shadow]
     }
+    input[0] = 2
+    input.length = 2
+  }
 }
 
 import type {Sb3Block, Sb3Input, Sb3Target} from "../sb3.ts"
