@@ -1,5 +1,4 @@
-pmOnFail: warn
+minimumReleaseAge: 1440
 allowBuilds:
-    lefthook: true
-minimumReleaseAgeExclude:
-    - oxlint-plugin-aspizuism@1.0.5
+  "@aspizu/factory@https://codeload.github.com/aspizu/factory/tar.gz/bc041a671438771c87e921ec0ac8cc88b5678825": true
+  lefthook: true
